@@ -9,3 +9,6 @@ overrides:
 trustPolicy: no-downgrade
 # A takeover shows up as a new release, so only recent versions need the check.
 trustPolicyIgnoreAfter: 43200
+# Storybook installs its agent skills itself. The ones pnpm finds in other packages do not fit this project.
+skills:
+  dirs: []

@@ -5022,6 +5022,17 @@ components:
           type: integer
         order:
           $ref: "#/components/schemas/OrderReference"
+    WaitingListBookingReference:
+      type: object
+      description: Present instead of groupActivityBooking while the customer is queued.
+        Taken from BRP's API 3 documentation and other BRP clients, not from an observed
+        Hagabadet response.
+      properties:
+        id:
+          type: integer
+        waitingListPosition:
+          type: integer
+          description: The customer's place in the queue, starting at 1.
     GroupActivityBooking:
       type: object
       description: Booking shape observed in a redacted GET customer group-activity
@@ -5043,8 +5054,13 @@ components:
           $ref: "#/components/schemas/EntityReference"
         groupActivityBooking:
           $ref: "#/components/schemas/GroupActivityBookingReference"
+        waitingListBooking:
+          $ref: "#/components/schemas/WaitingListBookingReference"
         type:
           type: string
+          enum:
+            - groupActivityBooking
+            - waitingListBooking
     CreateGroupActivityBookingRequest:
       type: object
       description: JSON request shape observed in a redacted booking request and the

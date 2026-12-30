@@ -3,6 +3,7 @@ import { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { scheduleFixtures } from "../../../mocks/fixtures/schedule";
 import { Button } from "../../../ui/button/Button";
+import type { GroupActivityBooking } from "../../bookings/model/bookings";
 import type { ScheduledActivity } from "../model/schedule";
 import { GymClassCard, GymClassCardSkeleton } from "./GymClassCard";
 
@@ -26,7 +27,7 @@ const ordinaryBooking = {
   groupActivity: { id: scheduleFixtures.available.id },
   groupActivityBooking: { id: 700001 },
   type: "groupActivityBooking",
-};
+} satisfies GroupActivityBooking;
 
 function CancellationCompletedDemo() {
   const [booking, setBooking] = useState<typeof ordinaryBooking | undefined>(ordinaryBooking);
@@ -321,13 +322,33 @@ export const WaitingListJoined: Story = {
     activity: upcomingWaitingList,
     booking: {
       groupActivity: { id: scheduleFixtures.waitingList.id },
-      type: "groupActivityWaitingListBooking",
+      waitingListBooking: { id: 700002, waitingListPosition: 2 },
+      type: "waitingListBooking",
     },
   },
   play: async ({ canvasElement }) => {
     const card = within(canvasElement).getByRole("article");
     await expect(card).toHaveAttribute("data-availability", "waitingListBooked");
-    await expect(within(card).getByText(/In queue|I kö/)).toBeVisible();
+    await expect(within(card).getByText("Köplats 2 av 3")).toBeVisible();
+  },
+};
+export const WaitingListJoinedNarrowEnglish: Story = {
+  args: WaitingListJoined.args,
+  globals: { locale: "en", viewport: { value: "mobile", isRotated: false } },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByText("Queue position 2 of 3")).toBeVisible();
+  },
+};
+export const WaitingListJoinedWithoutPosition: Story = {
+  args: {
+    activity: upcomingWaitingList,
+    booking: {
+      groupActivity: { id: scheduleFixtures.waitingList.id },
+      type: "waitingListBooking",
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByText("I kö · 3 totalt")).toBeVisible();
   },
 };
 export const OrdinaryBookingConfirmation: Story = {

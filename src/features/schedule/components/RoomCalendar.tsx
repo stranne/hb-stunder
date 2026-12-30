@@ -9,7 +9,7 @@ import {
 import { Dialog, Heading, Modal } from "react-aria-components";
 import { Calendar, Clock, MapPin, User, Xmark } from "iconoir-react";
 import { useTranslation } from "react-i18next";
-import type { GroupActivityBooking } from "../../bookings/model/bookings";
+import { isWaitingListBooking, type GroupActivityBooking } from "../../bookings/model/bookings";
 import { Button } from "../../../ui/button/Button";
 import { AsyncConfirmationAction } from "../../../ui/confirmation/AsyncConfirmationAction";
 import { StatusLabel } from "../../../ui/status-label/StatusLabel";
@@ -18,6 +18,7 @@ import interactionStyles from "../../../ui/interaction/Interaction.module.css";
 import type { ActivityState, ScheduledActivity } from "../model/schedule";
 import { getActivityState } from "../model/schedule";
 import { todayInStockholm } from "../model/scheduleDate";
+import { waitingListBookingLabel } from "../model/waitingListLabel";
 import { ActivitySpotAvailability } from "./ActivitySpotAvailability";
 import { ClassUtilityActions } from "./ClassUtilityActions";
 import { FavoriteInstructorNames, FavoriteMarker } from "./ScheduleFavoriteLabels";
@@ -392,7 +393,7 @@ export function RoomCalendar({
                         ? undefined
                         : bookingsByActivity.get(item.activity.id);
                     const bookingState = booking
-                      ? booking.type === "groupActivityWaitingListBooking"
+                      ? isWaitingListBooking(booking)
                         ? "waitingListBooked"
                         : "booked"
                       : undefined;
@@ -412,7 +413,11 @@ export function RoomCalendar({
                       item.roomName,
                       item.businessUnitName,
                       spotDetails,
-                      bookingState ? t(`schedule.availability.${bookingState}`) : undefined,
+                      booking
+                        ? isWaitingListBooking(booking)
+                          ? waitingListBookingLabel(t, booking, item.activity.slots?.inWaitingList)
+                          : t("schedule.availability.booked")
+                        : undefined,
                       hasStarted ? t("schedule.availability.started") : undefined,
                     ]
                       .filter(Boolean)
@@ -535,8 +540,7 @@ export function RoomCalendar({
                     activity={detail.activity}
                     activityState={detailState}
                     canAddToCalendar={
-                      detailBooking !== undefined &&
-                      detailBooking.type !== "groupActivityWaitingListBooking"
+                      detailBooking !== undefined && !isWaitingListBooking(detailBooking)
                     }
                   />
                 ) : null}
@@ -634,17 +638,15 @@ function RoomBookingAction({
   const { availability } = activityState;
   const bookingId = booking?.groupActivityBooking?.id;
   if (booking) {
-    const isWaitingListBooking = booking.type === "groupActivityWaitingListBooking";
+    const isQueued = isWaitingListBooking(booking);
     return (
       <div className={styles.bookingActions}>
-        <StatusLabel tone={isWaitingListBooking ? "warning" : "positive"}>
-          {t(
-            isWaitingListBooking
-              ? "schedule.availability.waitingListBooked"
-              : "schedule.availability.booked",
-          )}
+        <StatusLabel tone={isQueued ? "warning" : "positive"}>
+          {isQueued
+            ? waitingListBookingLabel(t, booking, activity.slots?.inWaitingList)
+            : t("schedule.availability.booked")}
         </StatusLabel>
-        {!isWaitingListBooking && bookingId !== undefined && customerId ? (
+        {!isQueued && bookingId !== undefined && customerId ? (
           <AsyncConfirmationAction
             triggerLabel={t("schedule.cancellation.cancelBooking")}
             title={t("schedule.cancellation.confirmTitle")}

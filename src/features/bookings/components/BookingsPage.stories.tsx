@@ -5,9 +5,15 @@ import { API_BASE_URL } from "../../../api/client";
 import { mockCustomerBookings } from "../../../mocks/fixtures/bookings";
 import { handlers } from "../../../mocks/handlers";
 import { MOCK_CUSTOMER_ID } from "../../../mocks/mockSession";
+import { scheduleFixtures } from "../../../mocks/fixtures/schedule";
+import type { GroupActivityBooking } from "../model/bookings";
 import { BookingsPage } from "./BookingsPage";
 
 const endpoint = `${API_BASE_URL}/customers/:customerId/bookings/groupactivities`;
+const queuedActivity = {
+  ...scheduleFixtures.waitingList,
+  duration: { start: "2099-07-28T17:00:00.000Z", end: "2099-07-28T18:15:00.000Z" },
+};
 const cancellationEndpoint = `${endpoint}/:bookingId`;
 
 function withDefaultHandlers(...storyHandlers: RequestHandler[]) {
@@ -46,6 +52,30 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const Queued: Story = {
+  parameters: {
+    msw: withDefaultHandlers(
+      http.get(endpoint, () =>
+        HttpResponse.json([
+          {
+            businessUnit: queuedActivity.businessUnit,
+            duration: queuedActivity.duration,
+            groupActivity: { id: queuedActivity.id, name: queuedActivity.name },
+            waitingListBooking: { id: 700003, waitingListPosition: 2 },
+            type: "waitingListBooking",
+          } satisfies GroupActivityBooking,
+        ]),
+      ),
+      http.get(`${API_BASE_URL}/businessunits/:businessUnit/groupactivities/:activityId`, () =>
+        HttpResponse.json(queuedActivity),
+      ),
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    await expect(await within(canvasElement).findByText("Köplats 2 av 3")).toBeVisible();
+  },
+};
 
 export const CancellationConfirmation: Story = {
   parameters: { msw: withDefaultHandlers(...cancellationHandlers()) },

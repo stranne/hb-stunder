@@ -419,7 +419,7 @@ describe("GymClassCard", () => {
         activity={scheduleFixtures.waitingList}
         booking={{
           groupActivity: { id: scheduleFixtures.waitingList.id },
-          type: "groupActivityWaitingListBooking",
+          type: "waitingListBooking",
         }}
       />,
     );
@@ -428,6 +428,32 @@ describe("GymClassCard", () => {
     expect(container.querySelector("[data-availability='waitingListBooked']")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Join waiting list" })).toBeNull();
   });
+
+  it.each([
+    { position: 2, total: 3, label: "Queue position 2 of 3" },
+    { position: 2, total: undefined, label: "Queue position 2" },
+    { position: 4, total: 3, label: "Queue position 4" },
+  ])(
+    "shows queue position $position when the queue length is $total",
+    ({ position, total, label }) => {
+      render(
+        <GymClassCard
+          activity={{
+            ...scheduleFixtures.waitingList,
+            slots: { ...scheduleFixtures.waitingList.slots, inWaitingList: total },
+          }}
+          booking={{
+            groupActivity: { id: scheduleFixtures.waitingList.id },
+            waitingListBooking: { id: 700002, waitingListPosition: position },
+            type: "waitingListBooking",
+          }}
+        />,
+      );
+
+      expect(screen.getByText(label)).toBeTruthy();
+      expect(screen.queryByText("Booked")).toBeNull();
+    },
+  );
 
   it("offers cancellation only for an ID-backed ordinary booking and requires confirmation", async () => {
     const onCancel = vi.fn(async () => undefined);
@@ -497,8 +523,8 @@ describe("GymClassCard", () => {
         activity={scheduleFixtures.waitingList}
         booking={{
           groupActivity: { id: scheduleFixtures.waitingList.id },
-          groupActivityBooking: { id: 700002 },
-          type: "groupActivityWaitingListBooking",
+          waitingListBooking: { id: 700002, waitingListPosition: 2 },
+          type: "waitingListBooking",
         }}
         onCancel={vi.fn(async () => undefined)}
       />,

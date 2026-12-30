@@ -78,8 +78,12 @@ export const bookingHandlers = [
       customerBookings.push({
         customer: { id: Number(MOCK_CUSTOMER_ID), firstName: "Mock", lastName: "Customer" },
         groupActivity: { id: body.groupActivity },
-        groupActivityBooking: { id: nextBookingId++ },
-        type: body.allowWaitingList ? "groupActivityWaitingListBooking" : "groupActivityBooking",
+        ...(body.allowWaitingList
+          ? {
+              waitingListBooking: { id: nextBookingId++, waitingListPosition: 1 },
+              type: "waitingListBooking",
+            }
+          : { groupActivityBooking: { id: nextBookingId++ }, type: "groupActivityBooking" }),
       });
 
       return new HttpResponse(null, { status: 201 });

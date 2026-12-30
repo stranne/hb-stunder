@@ -70,10 +70,10 @@ describe("BookingsRoute", () => {
           return HttpResponse.json([
             {
               groupActivity: { id: 102, name: "Tomorrow yoga" },
-              groupActivityBooking: { id: 702 },
+              waitingListBooking: { id: 702, waitingListPosition: 4 },
               duration: { start: "2026-07-29T08:00:00.000Z" },
               businessUnit: { name: "Haga" },
-              type: "groupActivityWaitingListBooking",
+              type: "waitingListBooking",
             },
             {
               groupActivity: { id: 101, name: "Today strength" },
@@ -99,7 +99,7 @@ describe("BookingsRoute", () => {
     expect(await screen.findByText("Today strength")).toBeTruthy();
     expect(screen.getByText("Tomorrow yoga")).toBeTruthy();
     expect(screen.getByText("Already booked")).toBeTruthy();
-    expect(screen.getByText("On waiting list")).toBeTruthy();
+    expect(screen.getByText("Queue position 4")).toBeTruthy();
     expect(await screen.findByText("Alex Example")).toBeTruthy();
     expect(screen.getByText(/Träningsstudio, Älvstranden/)).toBeTruthy();
     expect(requests).toBe(1);
@@ -141,9 +141,9 @@ describe("BookingsRoute", () => {
       },
       {
         groupActivity: { id: 102, name: "Tomorrow yoga" },
-        groupActivityBooking: { id: 702 },
+        waitingListBooking: { id: 702, waitingListPosition: 4 },
         duration: { start: "2026-07-29T08:00:00.000Z" },
-        type: "groupActivityWaitingListBooking",
+        type: "waitingListBooking",
       },
       {
         groupActivity: { id: 103, name: "Unknown booking type" },
@@ -165,7 +165,7 @@ describe("BookingsRoute", () => {
           expect(params.bookingId).toBe("701");
           expect(new URL(request.url).searchParams.get("bookingType")).toBe("groupActivityBooking");
           bookings = bookings.filter(
-            ({ groupActivityBooking }) => groupActivityBooking.id !== Number(params.bookingId),
+            ({ groupActivityBooking }) => groupActivityBooking?.id !== Number(params.bookingId),
           );
           return new HttpResponse(null, { status: 204 });
         },

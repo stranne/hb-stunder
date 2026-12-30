@@ -2941,6 +2941,12 @@ export interface components {
             id?: number;
             order?: components["schemas"]["OrderReference"];
         };
+        /** @description Present instead of groupActivityBooking while the customer is queued. Taken from BRP's API 3 documentation and other BRP clients, not from an observed Hagabadet response. */
+        WaitingListBookingReference: {
+            id?: number;
+            /** @description The customer's place in the queue, starting at 1. */
+            waitingListPosition?: number;
+        };
         /** @description Booking shape observed in a redacted GET customer group-activity bookings response. */
         GroupActivityBooking: {
             /** @description Observed as null; its non-null type is not yet known. */
@@ -2952,7 +2958,9 @@ export interface components {
             duration?: components["schemas"]["ActivityDuration"];
             groupActivity?: components["schemas"]["EntityReference"];
             groupActivityBooking?: components["schemas"]["GroupActivityBookingReference"];
-            type?: string;
+            waitingListBooking?: components["schemas"]["WaitingListBookingReference"];
+            /** @enum {string} */
+            type?: "groupActivityBooking" | "waitingListBooking";
         };
         /** @description JSON request shape observed in a redacted booking request and the public web client. */
         CreateGroupActivityBookingRequest: {

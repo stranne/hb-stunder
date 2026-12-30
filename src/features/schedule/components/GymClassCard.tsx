@@ -1,13 +1,14 @@
 import { Clock, NavArrowDown } from "iconoir-react";
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
-import type { GroupActivityBooking } from "../../bookings/model/bookings";
+import { isWaitingListBooking, type GroupActivityBooking } from "../../bookings/model/bookings";
 import { Button } from "../../../ui/button/Button";
 import { AsyncConfirmationAction } from "../../../ui/confirmation/AsyncConfirmationAction";
 import { StatusLabel } from "../../../ui/status-label/StatusLabel";
 import interactionStyles from "../../../ui/interaction/Interaction.module.css";
 import type { ScheduledActivity } from "../model/schedule";
 import { getActivityState } from "../model/schedule";
+import { waitingListBookingLabel } from "../model/waitingListLabel";
 import { ActivitySpotAvailability } from "./ActivitySpotAvailability";
 import { ClassUtilityActions } from "./ClassUtilityActions";
 import { FavoriteInstructorNames, FavoriteMarker } from "./ScheduleFavoriteLabels";
@@ -128,9 +129,9 @@ export function GymClassCard({
   const hasSpotDetails = totalBookable !== undefined && leftToBook !== undefined;
   const hasRemaining = availability.kind === "available" || availability.kind === "almostFull";
   const isWaitingList = availability.kind === "waitingList";
-  const isWaitingListBooking = booking?.type === "groupActivityWaitingListBooking";
+  const isQueued = isWaitingListBooking(booking);
   const displayedAvailabilityKind = booking
-    ? isWaitingListBooking
+    ? isQueued
       ? "waitingListBooked"
       : "booked"
     : availability.kind;
@@ -157,17 +158,12 @@ export function GymClassCard({
     booking.groupActivityBooking?.id !== undefined &&
     onCancel !== undefined;
   const Heading = `h${headingLevel}` as const;
-  const showWaitingCount =
-    waitingCount !== undefined &&
-    (isWaitingListBooking || (availability.kind === "waitingList" && !hasStarted));
-  const waitingCountLabel = showWaitingCount
-    ? t(
-        isWaitingListBooking
-          ? "schedule.availability.waitingListBookedSummary"
-          : "schedule.availability.waitingListSummary",
-        { count: waitingCount },
-      )
-    : undefined;
+  const queueLabel =
+    booking && isQueued
+      ? waitingListBookingLabel(t, booking, waitingCount)
+      : waitingCount !== undefined && isWaitingList && !hasStarted
+        ? t("schedule.availability.waitingListSummary", { count: waitingCount })
+        : undefined;
   const hasDetails = Boolean(internalMessage || hasSpotDetails);
   const durationLabel =
     start && end
@@ -243,14 +239,10 @@ export function GymClassCard({
             aria-live="polite"
             aria-atomic="true"
           >
-            {waitingCountLabel ? (
-              waitingCountLabel
+            {queueLabel ? (
+              queueLabel
             ) : booking ? (
-              t(
-                isWaitingListBooking
-                  ? "schedule.availability.waitingListBooked"
-                  : "schedule.availability.booked",
-              )
+              t("schedule.availability.booked")
             ) : availability.kind === "cancelled" ? (
               availabilityLabel
             ) : hasStarted ? (
@@ -295,7 +287,7 @@ export function GymClassCard({
             activity={activity}
             view="classes"
             canShare={false}
-            canAddToCalendar={booking !== undefined && !isWaitingListBooking}
+            canAddToCalendar={booking !== undefined && !isQueued}
           />
         </div>
         {canBook && onBook ? (

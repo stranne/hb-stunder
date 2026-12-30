@@ -545,8 +545,8 @@ describe("SchedulePage", () => {
             ? [
                 {
                   groupActivity: { id: 102 },
-                  groupActivityBooking: { id: 700002 },
-                  type: "groupActivityWaitingListBooking",
+                  waitingListBooking: { id: 700002, waitingListPosition: 1 },
+                  type: "waitingListBooking",
                 },
               ]
             : [],
@@ -574,7 +574,7 @@ describe("SchedulePage", () => {
     expect(screen.getByText(/This does not book a spot/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Join waiting list" }));
 
-    expect(await screen.findByText("On waiting list")).toBeTruthy();
+    expect(await screen.findByText("Queue position 1")).toBeTruthy();
     expect(postRequests).toBe(1);
     expect(screen.queryByRole("button", { name: "Join waiting list" })).toBeNull();
   });

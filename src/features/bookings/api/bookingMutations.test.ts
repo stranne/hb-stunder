@@ -203,7 +203,8 @@ describe("create group-activity booking mutation", () => {
     expect(after).toContainEqual(
       expect.objectContaining({
         groupActivity: { id: 654321 },
-        type: "groupActivityWaitingListBooking",
+        waitingListBooking: { id: 800001, waitingListPosition: 1 },
+        type: "waitingListBooking",
       }),
     );
   });

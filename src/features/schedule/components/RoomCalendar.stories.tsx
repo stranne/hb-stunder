@@ -89,8 +89,9 @@ export const BookedActivities: Story = {
       [
         scheduleFixtures.waitingList.id!,
         {
-          type: "groupActivityWaitingListBooking",
+          type: "waitingListBooking",
           groupActivity: { id: scheduleFixtures.waitingList.id },
+          waitingListBooking: { id: 700002, waitingListPosition: 2 },
         } satisfies GroupActivityBooking,
       ],
     ]),
@@ -103,6 +104,14 @@ export const BookedActivities: Story = {
     await expect(
       page.getByRole("button", { name: /Lägg till i kalender|Add to calendar/ }),
     ).toBeVisible();
+  },
+};
+export const QueuedActivityDetails: Story = {
+  args: BookedActivities.args,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("button", { name: /Köplats 2 av 3/ }));
+    const page = within(canvasElement.ownerDocument.body);
+    await expect(page.getByText("Köplats 2 av 3")).toBeVisible();
   },
 };
 export const ConsecutiveActivities: Story = {

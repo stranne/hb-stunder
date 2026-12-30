@@ -47,4 +47,24 @@ describe("customer group-activity booking queries", () => {
     expect(requestedUrl).toBe(`${REAL_API_BASE_URL}/customers/900001/bookings/groupactivities`);
     client.clear();
   });
+
+  it.each([
+    { type: "waitingListBooking", interval: 60_000 },
+    { type: "groupActivityBooking", interval: false },
+  ])("refreshes $type bookings at interval $interval", async ({ type, interval }) => {
+    server.use(http.get(endpoint, () => HttpResponse.json([{ type }])));
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const options = queries.customerGroupActivityBookingsQueryOptions("900001");
+    await client.fetchQuery(options);
+
+    const query = client
+      .getQueryCache()
+      .find<Awaited<ReturnType<NonNullable<typeof options.queryFn>>>>({
+        queryKey: options.queryKey,
+      });
+    expect(typeof options.refetchInterval).toBe("function");
+    if (typeof options.refetchInterval !== "function") return;
+    expect(options.refetchInterval(query as never)).toBe(interval);
+    client.clear();
+  });
 });

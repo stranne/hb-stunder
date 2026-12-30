@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { apiClient } from "../../../api/client";
 import { ApiError } from "../../../api/errors";
+import { isWaitingListBooking } from "../model/bookings";
 
 export const bookingKeys = {
   all: ["bookings"] as const,
@@ -31,5 +32,7 @@ export function customerGroupActivityBookingsQueryOptions(customerId: string | u
     },
     enabled: Boolean(customerId),
     staleTime: 20_000,
+    // The schedule refreshes queue lengths every minute, so a queue position must keep pace.
+    refetchInterval: ({ state }) => (state.data?.some(isWaitingListBooking) ? 60_000 : false),
   });
 }

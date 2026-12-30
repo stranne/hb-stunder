@@ -16,7 +16,14 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   base: process.env.VITE_BASE_PATH ?? "/",
   fmt: {
-    ignorePatterns: ["openapi/openapi.yaml", "src/api/generated/**"],
+    ignorePatterns: [
+      "openapi/openapi.yaml",
+      "src/api/generated/**",
+      // Storybook installs these and records their hashes.
+      ".agents/skills/**",
+      ".claude/skills/**",
+      "skills-lock.json",
+    ],
   },
   lint: {
     plugins: ["react", "typescript", "oxc"],

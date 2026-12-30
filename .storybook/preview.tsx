@@ -22,10 +22,10 @@ const preview: Preview = {
       return worker;
     }),
   ],
+  initialGlobals: { locale: "sv", colorMode: "light", reducedMotion: "full" },
   globalTypes: {
     locale: {
       description: "Locale",
-      defaultValue: "sv",
       toolbar: {
         icon: "globe",
         items: [
@@ -36,7 +36,6 @@ const preview: Preview = {
     },
     colorMode: {
       description: "Color mode",
-      defaultValue: "light",
       toolbar: {
         icon: "mirror",
         items: [
@@ -47,7 +46,6 @@ const preview: Preview = {
     },
     reducedMotion: {
       description: "Reduced motion",
-      defaultValue: "full",
       toolbar: {
         icon: "accessibility",
         items: [
